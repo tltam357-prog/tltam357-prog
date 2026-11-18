@@ -54,6 +54,22 @@ I focus on **AI product development**, **applied AI engineering** and **technica
 
 ---
 
+## 🧪 In pilot
+
+### 📞 [FlowMC's](https://flowemcee.netlify.app): AI receptionist for small businesses
+**Turn missed calls into real leads.** A done-for-you AI receptionist for small service businesses (HVAC and home services, barbers, salons) that miss calls while they're working.
+
+- Answers calls in the business's name and is open about being an AI receptionist
+- Answers approved questions, captures the caller's name, number, address and issue, and flags urgent jobs
+- Books appointments in Google Calendar and emails the owner a summary of each call
+- Set up and tested for each business, with the owner approving it before it takes real calls
+
+Version 1 is a live pilot on a temporary site, used to gather feedback from real businesses. Version 2 will add enhancements based on that feedback, plus a permanent domain. Try the voice demo in your browser.
+
+`Voice AI` `LLM` `Prompt design` `Google Calendar` `Lead capture`
+
+---
+
 ## 🛠️ How I build
 
 - **AI-assisted development**: I build with AI coding tools (Lovable, Claude), then review every change by its diff and its tests before it goes live
