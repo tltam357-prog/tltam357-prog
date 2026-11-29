@@ -1,0 +1,14 @@
+{
+  "name": "timer-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static focus / meditation / wind-down timer. The site/ folder is upload-ready; no build step.",
+  "scripts": {
+    "serve": "python3 -m http.server 8765 --directory site",
+    "verify": "node tests/verify.js",
+    "zip": "rm -f dist/timer-site-upload.zip && mkdir -p dist && cd site && zip -r -X ../dist/timer-site-upload.zip . -x '.*'"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.2"
+  }
+}
