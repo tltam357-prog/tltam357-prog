@@ -18,6 +18,32 @@ These steps only add files to one site's folder. They don't touch DNS or any oth
 5. Visit `https://yourdomain.com/` and test it. If you still see an old page, clear the SiteGround cache (**Speed → Caching → Flush Cache**).
 6. Make sure HTTPS is on (**Security → SSL Manager** / **HTTPS Enforce**). Browsers allow the “Keep screen awake” option only on HTTPS.
 
+## Automatic deploy from GitHub
+
+`.github/workflows/deploy-timer-site.yml` (at the repository root) runs the automated checks, then copies `timer-site/site/` into your `public_html` over SSH. It never deletes files on the server.
+
+It runs when `timer-site/site/` changes on `main`, or when you start it from **Actions → Deploy timer site → Run workflow**. A manual run has a **dry run** option that only connects and lists the files.
+
+**One-time setup**
+
+1. **Make a key.** On your computer, run `ssh-keygen -t ed25519 -f siteground-deploy -C "github deploy"` (a passphrase is optional). This creates `siteground-deploy` (private) and `siteground-deploy.pub` (public).
+2. **Authorize it on SiteGround.** Go to **Site Tools → Devs → SSH Keys Manager → Import**, name it, and paste the contents of `siteground-deploy.pub`. Then open the key's **Actions → SSH Credentials** and note the **hostname**, **username** and **port** (normally 18765).
+3. **Add GitHub secrets.** In the repository, go to **Settings → Secrets and variables → Actions → New repository secret**:
+
+   | Secret | Value |
+   |---|---|
+   | `SITEGROUND_HOST` | hostname from step 2 |
+   | `SITEGROUND_USER` | username from step 2 |
+   | `SITEGROUND_SSH_KEY` | full contents of the private key file `siteground-deploy` |
+   | `SITEGROUND_REMOTE_PATH` | `www/YOURDOMAIN.com/public_html` (must end in `public_html`) |
+   | `SITEGROUND_PORT` | optional, only if not 18765 |
+   | `SITEGROUND_KEY_PASSPHRASE` | optional, only if you set a passphrase |
+
+4. **Optional approval step.** Under **Settings → Environments → production**, add yourself as a required reviewer. Each deploy will then wait for your click.
+5. **Test it.** Run the workflow once with **dry run** ticked, and check that the listed server folder is the right one. Then run it for real, or merge to `main`.
+
+After deleting the key file from your computer (or storing it safely), the only copy GitHub uses is the encrypted secret. To revoke access, delete the key in SiteGround's SSH Keys Manager.
+
 ### Exactly what goes in `public_html`
 
 ```

@@ -1,0 +1,136 @@
+# Deploys timer-site/site/ to SiteGround over SFTP/SCP (SSH port 18765).
+#
+# Runs when timer-site/site/ changes on `main`, or manually from the Actions tab.
+# The automated checks must pass before anything is uploaded.
+# Files are added/overwritten only — nothing on the server is ever deleted.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   SITEGROUND_HOST         SSH hostname from Site Tools → Devs → SSH Keys Manager → Credentials
+#   SITEGROUND_USER         SSH username from the same screen
+#   SITEGROUND_SSH_KEY      the private key (full text, including BEGIN/END lines)
+#   SITEGROUND_REMOTE_PATH  e.g. www/yourdomain.com/public_html
+# Optional:
+#   SITEGROUND_PORT             defaults to 18765
+#   SITEGROUND_KEY_PASSPHRASE   only if the private key has a passphrase
+#   SITEGROUND_KNOWN_HOSTS      pinned host key line(s); if unset, the key is fetched with ssh-keyscan
+
+name: Deploy timer site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'timer-site/site/**'
+      - '.github/workflows/deploy-timer-site.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only connect and list what would be uploaded'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-timer-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: timer-site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test dependencies
+        run: |
+          npm ci
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Run checks
+        run: node tests/verify.js
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        env:
+          HOST: ${{ secrets.SITEGROUND_HOST }}
+          USER_NAME: ${{ secrets.SITEGROUND_USER }}
+          KEY: ${{ secrets.SITEGROUND_SSH_KEY }}
+          REMOTE_PATH: ${{ secrets.SITEGROUND_REMOTE_PATH }}
+        run: |
+          missing=""
+          [ -n "$HOST" ] || missing="$missing SITEGROUND_HOST"
+          [ -n "$USER_NAME" ] || missing="$missing SITEGROUND_USER"
+          [ -n "$KEY" ] || missing="$missing SITEGROUND_SSH_KEY"
+          [ -n "$REMOTE_PATH" ] || missing="$missing SITEGROUND_REMOTE_PATH"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          fi
+          case "$REMOTE_PATH" in
+            */public_html|*/public_html/) ;;
+            *) echo "::error::SITEGROUND_REMOTE_PATH must end in public_html"; exit 1 ;;
+          esac
+
+      - name: Set up SSH key
+        env:
+          HOST: ${{ secrets.SITEGROUND_HOST }}
+          PORT: ${{ secrets.SITEGROUND_PORT || '18765' }}
+          KEY: ${{ secrets.SITEGROUND_SSH_KEY }}
+          PASSPHRASE: ${{ secrets.SITEGROUND_KEY_PASSPHRASE }}
+          KNOWN_HOSTS: ${{ secrets.SITEGROUND_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/siteground
+          chmod 600 ~/.ssh/siteground
+          if [ -n "$PASSPHRASE" ]; then
+            # Remove the passphrase from this temporary copy so ssh runs non-interactively.
+            ssh-keygen -p -P "$PASSPHRASE" -N "" -f ~/.ssh/siteground >/dev/null
+          fi
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$PORT" -H "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::Could not get the server's host key"; exit 1; }
+
+      - name: Check the target folder exists
+        env:
+          HOST: ${{ secrets.SITEGROUND_HOST }}
+          USER_NAME: ${{ secrets.SITEGROUND_USER }}
+          PORT: ${{ secrets.SITEGROUND_PORT || '18765' }}
+          REMOTE_PATH: ${{ secrets.SITEGROUND_REMOTE_PATH }}
+        run: |
+          ssh -i ~/.ssh/siteground -p "$PORT" -o BatchMode=yes "$USER_NAME@$HOST" \
+            "test -d '$REMOTE_PATH' && echo 'Target folder found' && ls -la '$REMOTE_PATH' | head -20" \
+            || { echo "::error::Folder $REMOTE_PATH not found or SSH login failed"; exit 1; }
+
+      - name: Files to upload
+        run: cd timer-site/site && find . -type f | sort
+
+      - name: Upload
+        if: ${{ !inputs.dry_run }}
+        env:
+          HOST: ${{ secrets.SITEGROUND_HOST }}
+          USER_NAME: ${{ secrets.SITEGROUND_USER }}
+          PORT: ${{ secrets.SITEGROUND_PORT || '18765' }}
+          REMOTE_PATH: ${{ secrets.SITEGROUND_REMOTE_PATH }}
+        run: |
+          cd timer-site/site
+          scp -i ~/.ssh/siteground -P "$PORT" -o BatchMode=yes -r -p ./* "$USER_NAME@$HOST:$REMOTE_PATH/"
+          echo "Uploaded to $REMOTE_PATH. If an old version still shows, flush the cache in Site Tools → Speed → Caching."
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/siteground
