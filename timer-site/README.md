@@ -31,20 +31,22 @@ public_html/
 │   ├── storage.js        ← local-only saving (localStorage)
 │   ├── timer.js          ← timestamp-based timer engine
 │   ├── audio.js          ← Web Audio sound + bell synthesis
-│   ├── scenes.js         ← decorative background scenery
 │   └── app.js            ← UI controller
 ├── fonts/
 │   ├── outfit-variable.woff2
 │   └── OFL-Outfit.txt    ← font licence (keep with the font)
 └── assets/
-    └── favicon.svg
+    ├── favicon.svg
+    ├── bg-focus.webp       bg-focus.jpg
+    ├── bg-meditation.webp  bg-meditation.jpg
+    └── bg-winddown.webp    bg-winddown.jpg
 ```
 
-Do **not** upload `README.md`, `package.json`, `tests/`, `dist/` or `node_modules/`. They're for development only.
+Do **not** upload `README.md`, `package.json`, `tests/`, `tools/`, `dist/` or `node_modules/`. They're for development only.
 
 ## What's included
 
-- Three modes with their own themes and scenery:
+- Three modes with their own themes and background artwork (your design images):
   - **Focus**: midnight blue, ivory text, amber accents, 25 minutes.
   - **Meditation**: plum, lavender glow, misty mountains, 10 minutes.
   - **Wind Down**: forest green, sage accents, moonlit lake, 20 minutes.
@@ -92,7 +94,19 @@ The free version deliberately has no login, checkout, upgrade or ad features. Th
 - **AdSense:** add ad markup in the supporting-content area below the timer (`.info-wrap` in `index.html`), never over the controls. **Update `privacy.html` first.** AdSense uses cookies and third-party requests, and in many regions it needs a consent banner.
 - If you add any of the above, update the privacy page so it stays accurate.
 
+## Background images
+
+The three backgrounds come from the owner's own design images. `tools/clean_backgrounds.py` digitally removed the baked-in UI (header, tabs, ring, time, buttons, sound panel and link) so only the scenery remains. It then exported WebP plus a JPEG fallback to `site/assets/`.
+
+To swap in new artwork, either:
+- replace `site/assets/bg-<mode>.webp` and `.jpg` with clean images (about 1024×1536 portrait, no UI), or
+- adjust the coordinates in the script's `LAYOUT` for new mockups and re-run it:
+  `pip install opencv-python-headless pillow && python3 tools/clean_backgrounds.py focus.png meditation.png winddown.png site/assets`
+
+Clean, UI-free versions of the originals will always look best.
+
 ## Credits
 
+- Background artwork: owner-supplied design images.
 - Font: [Outfit](https://github.com/Outfitio/Outfit-Fonts), SIL Open Font License 1.1 (`site/fonts/OFL-Outfit.txt`).
-- All sounds and scenery are generated in code. No third-party audio or image assets are used.
+- All sounds are generated in code. No third-party audio is used.

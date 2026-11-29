@@ -14,40 +14,11 @@
 <body data-mode="focus">
   <a class="skip-link" href="#timer-panel">Skip to timer</a>
 
-  <!-- Decorative scenes (one per mode), cross-faded by CSS -->
+  <!-- Background artwork (one per mode), cross-faded by CSS -->
   <div class="scenes" aria-hidden="true">
-    <div class="scene scene-focus">
-      <div class="haze haze-a"></div>
-      <div class="haze haze-b"></div>
-      <div class="haze haze-c"></div>
-      <svg class="stars" id="stars" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 1000"></svg>
-    </div>
-    <div class="scene scene-meditation">
-      <div class="glow"></div>
-      <svg class="ridges" viewBox="0 0 1000 400" preserveAspectRatio="none">
-        <path class="ridge r1" id="ridge1"/>
-        <path class="ridge r2" id="ridge2"/>
-        <path class="ridge r3" id="ridge3"/>
-        <path class="ridge r4" id="ridge4"/>
-      </svg>
-      <div class="mist mist-a"></div>
-      <div class="mist mist-b"></div>
-    </div>
-    <div class="scene scene-winddown">
-      <div class="moon-glow"></div>
-      <div class="moon"></div>
-      <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice">
-        <path class="hill h1" id="hill1"/>
-        <path class="hill h2" id="pinesFar"/>
-        <path class="hill h3" id="pinesNear"/>
-      </svg>
-      <div class="lake">
-        <div class="reflection"></div>
-        <svg class="lake-pines" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice"><use href="#pinesNear"/></svg>
-      </div>
-      <svg class="leaves leaves-tl" id="leavesTL" viewBox="0 0 300 400"></svg>
-      <svg class="leaves leaves-bl" id="leavesBL" viewBox="0 0 300 300"></svg>
-    </div>
+    <div class="scene scene-focus"></div>
+    <div class="scene scene-meditation"></div>
+    <div class="scene scene-winddown"></div>
   </div>
 
   <header class="topbar">
@@ -347,7 +318,6 @@
   <script src="js/storage.js"></script>
   <script src="js/timer.js"></script>
   <script src="js/audio.js"></script>
-  <script src="js/scenes.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

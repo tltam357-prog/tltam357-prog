@@ -124,84 +124,31 @@ body[data-mode="focus"] .scene-focus,
 body[data-mode="meditation"] .scene-meditation,
 body[data-mode="winddown"] .scene-winddown { opacity: 1; }
 
-/* Focus: midnight sky with soft haze */
-.scene-focus { background: radial-gradient(120% 80% at 50% 10%, #13345c 0%, #0b1d38 55%, #071226 100%); }
-.scene-focus .haze { position: absolute; border-radius: 50%; filter: blur(40px); }
-.haze-a { width: 70vmax; height: 40vmax; left: -20vmax; top: 30%; background: rgba(32, 76, 128, .45); }
-.haze-b { width: 60vmax; height: 35vmax; right: -25vmax; top: 5%; background: rgba(40, 88, 140, .35); }
-.haze-c { width: 50vmax; height: 30vmax; left: 20%; bottom: -15vmax; background: rgba(24, 60, 110, .5); }
-.stars { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fbf5e6; }
-
-/* Meditation: plum with lavender glow and misty mountains */
-.scene-meditation { background: linear-gradient(180deg, #2e1440 0%, #5a3373 34%, #7a4f93 52%, #4a2860 75%, #2a1238 100%); }
-.scene-meditation .glow {
-  position: absolute; left: var(--ring-left, 50%); top: calc(var(--ring-top, 260px));
-  width: calc(var(--ring) * 1.9); height: calc(var(--ring) * 1.9);
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(225, 195, 255, .55) 0%, rgba(190, 150, 235, .22) 38%, transparent 68%);
+/* Artwork: the owner's design images with the UI digitally removed
+   (see tools/clean_backgrounds.py). WebP with JPEG fallback. */
+.scene { background-color: var(--bg); background-size: cover; background-repeat: no-repeat; }
+.scene-focus {
+  background-color: #0a1830;
+  background-position: center 34%;
+  background-image: url('../assets/bg-focus.jpg');
+  background-image: image-set(url('../assets/bg-focus.webp') type('image/webp'), url('../assets/bg-focus.jpg') type('image/jpeg'));
 }
-.ridges { position: absolute; left: 0; right: 0; top: 30%; width: 100%; height: 70%; }
-.scene-meditation::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(180deg, transparent, rgba(42, 18, 56, .85)); }
-.ridge.r1 { fill: #7b5598; opacity: .55; }
-.ridge.r2 { fill: #6a4588; opacity: .7; }
-.ridge.r3 { fill: #573673; opacity: .85; }
-.ridge.r4 { fill: #432858; }
-.mist { position: absolute; left: -10%; right: -10%; height: 14%; filter: blur(18px); }
-.mist-a { top: 52%; background: linear-gradient(180deg, transparent, rgba(220, 190, 245, .35), transparent); }
-.mist-b { top: 60%; background: linear-gradient(180deg, transparent, rgba(200, 165, 235, .3), transparent); animation: drift 38s ease-in-out infinite alternate; }
-
-/* Wind Down: forest, moon and lake */
-.scene-winddown { background: linear-gradient(180deg, #0c2118 0%, #1b3d2c 30%, #2a4f3b 46%, #163327 58%, #0f261c 100%); }
-.moon {
-  position: absolute; width: clamp(48px, 9vmin, 84px); aspect-ratio: 1; border-radius: 50%;
-  right: 13%; top: 17%;
-  background: radial-gradient(circle at 38% 36%, #fbf8e8 0%, #ece6c8 45%, #c9c4a2 100%);
-  box-shadow: 0 0 30px 8px rgba(250, 245, 215, .35);
+.scene-meditation {
+  background-color: #3a1c4c;
+  background-position: center 36%;
+  background-image: url('../assets/bg-meditation.jpg');
+  background-image: image-set(url('../assets/bg-meditation.webp') type('image/webp'), url('../assets/bg-meditation.jpg') type('image/jpeg'));
 }
-.moon::after { /* subtle craters */
-  content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background:
-    radial-gradient(circle at 62% 40%, rgba(150, 145, 115, .35) 0 9%, transparent 10%),
-    radial-gradient(circle at 40% 66%, rgba(150, 145, 115, .3) 0 12%, transparent 13%),
-    radial-gradient(circle at 30% 34%, rgba(150, 145, 115, .2) 0 6%, transparent 7%);
+.scene-winddown {
+  background-color: #0d2219;
+  background-position: 68% 30%; /* keeps the moon in frame on narrow screens */
+  background-image: url('../assets/bg-winddown.jpg');
+  background-image: image-set(url('../assets/bg-winddown.webp') type('image/webp'), url('../assets/bg-winddown.jpg') type('image/jpeg'));
 }
-.moon-glow {
-  position: absolute; right: calc(13% - 20vmin); top: calc(17% - 20vmin);
-  width: 50vmin; height: 50vmin; border-radius: 50%;
-  background: radial-gradient(circle, rgba(220, 235, 200, .18), transparent 65%);
+/* Wide screens: keep the moon in view and the left foliage framing the timer. */
+@media (min-aspect-ratio: 4/3) {
+  .scene-winddown { background-position: center 24%; }
 }
-.hills { position: absolute; left: 0; width: 100%; bottom: 52%; height: clamp(130px, 32vw, 420px); }
-.hill.h1 { fill: #244635; opacity: .8; }
-.hill.h2 { fill: #183526; }
-.hill.h3 { fill: #10291d; }
-.lake {
-  position: absolute; left: 0; right: 0; top: 48%; bottom: 0; overflow: hidden;
-  background: linear-gradient(180deg, #1c3d2e 0%, #13301f 40%, #0c2218 100%);
-}
-.lake-pines { position: absolute; left: 0; top: 0; width: 100%; height: clamp(130px, 32vw, 420px); transform: scaleY(-1); opacity: .35; fill: #10291d; }
-.lake-pines use { fill: #0f281c; }
-.reflection {
-  position: absolute; right: 13%; top: 0; width: clamp(48px, 9vmin, 84px); height: 75%;
-  background:
-    repeating-linear-gradient(180deg, rgba(250, 245, 215, .32) 0 2px, transparent 2px 9px),
-    radial-gradient(50% 100% at 50% 0%, rgba(250, 245, 215, .22), transparent 80%);
-  filter: blur(1.6px);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
-  animation: shimmer 6s ease-in-out infinite alternate;
-  z-index: 1;
-}
-.leaves { position: absolute; }
-.leaves-tl { left: -3%; top: -1%; width: clamp(150px, 30vw, 340px); height: auto; opacity: .95; }
-.leaves-bl { left: -3%; bottom: -1%; width: clamp(120px, 24vw, 260px); height: auto; opacity: .95; }
-.leaves .stem { fill: none; stroke: #1d331f; stroke-width: 2.5; }
-.leaves .leaf { stroke: rgba(10, 30, 14, .35); stroke-width: .6; }
-.leaves .leaf.l1 { fill: #2f5a2f; }
-.leaves .leaf.l2 { fill: #3c6b37; }
-.leaves .leaf.l3 { fill: #24472a; }
-
-@keyframes drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
-@keyframes shimmer { from { opacity: .65; transform: scaleX(.9); } to { opacity: 1; transform: scaleX(1.1); } }
 
 /* ---------- Header ---------- */
 .topbar {

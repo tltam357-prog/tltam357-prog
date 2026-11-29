@@ -858,7 +858,6 @@
 
   // ---------- init ----------
   function init() {
-    if (TimerApp.scenes) TimerApp.scenes.build();
     if (!session || session.mode !== prefs.mode && !timer.isActive(session)) {
       session = timer.create(prefs.mode, settings(prefs.mode), 0);
     }
@@ -892,15 +891,6 @@
       $('localNote').textContent = 'Local saving is unavailable in this browser mode, so settings will reset when you close the page.';
       $('storageStatus').textContent = 'This browser is blocking local storage (for example, in some private modes). The timer still works, but nothing can be saved.';
     }
-    // Position the meditation glow behind the ring.
-    const placeGlow = () => {
-      const r = document.querySelector('.ring-wrap').getBoundingClientRect();
-      document.documentElement.style.setProperty('--ring-top', (r.top + r.height / 2 + window.scrollY) + 'px');
-      document.documentElement.style.setProperty('--ring-left', (r.left + r.width / 2) + 'px');
-    };
-    placeGlow();
-    window.addEventListener('resize', placeGlow);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeGlow);
   }
 
   // Exposed for automated tests / future modules (read-only helpers).
