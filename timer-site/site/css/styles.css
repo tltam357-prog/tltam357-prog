@@ -124,8 +124,7 @@ body[data-mode="focus"] .scene-focus,
 body[data-mode="meditation"] .scene-meditation,
 body[data-mode="winddown"] .scene-winddown { opacity: 1; }
 
-/* Artwork: the owner's design images with the UI digitally removed
-   (see tools/clean_backgrounds.py). WebP with JPEG fallback. */
+/* Artwork: the owner's background images. WebP with JPEG fallback. */
 .scene { background-color: var(--bg); background-size: cover; background-repeat: no-repeat; }
 .scene-focus {
   background-color: #0a1830;

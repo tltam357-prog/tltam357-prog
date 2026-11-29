@@ -42,7 +42,7 @@ public_html/
     └── bg-winddown.webp    bg-winddown.jpg
 ```
 
-Do **not** upload `README.md`, `package.json`, `tests/`, `tools/`, `dist/` or `node_modules/`. They're for development only.
+Do **not** upload `README.md`, `package.json`, `tests/`, `dist/` or `node_modules/`. They're for development only.
 
 ## What's included
 
@@ -96,14 +96,9 @@ The free version deliberately has no login, checkout, upgrade or ad features. Th
 
 ## Background images
 
-The three backgrounds come from the owner's own design images. `tools/clean_backgrounds.py` digitally removed the baked-in UI (header, tabs, ring, time, buttons, sound panel and link) so only the scenery remains. It then exported WebP plus a JPEG fallback to `site/assets/`.
+The three backgrounds are the owner's own artwork (1024×1536 portrait). They're in `site/assets/` as WebP with a JPEG fallback: `bg-focus`, `bg-meditation` and `bg-winddown`.
 
-To swap in new artwork, either:
-- replace `site/assets/bg-<mode>.webp` and `.jpg` with clean images (about 1024×1536 portrait, no UI), or
-- adjust the coordinates in the script's `LAYOUT` for new mockups and re-run it:
-  `pip install opencv-python-headless pillow && python3 tools/clean_backgrounds.py focus.png meditation.png winddown.png site/assets`
-
-Clean, UI-free versions of the originals will always look best.
+To replace one, overwrite both files with a portrait image that has no UI in it. You can tune its framing with `background-position` in the `.scene-<mode>` rules in `css/styles.css`.
 
 ## Credits
 
