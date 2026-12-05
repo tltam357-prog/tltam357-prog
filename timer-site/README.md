@@ -105,6 +105,7 @@ These are also explained to users on the page:
 npm install          # only installs axe-core for the accessibility test
 npm run serve        # http://localhost:8765
 npm run verify       # 89 automated checks (Playwright + Chromium, fake clock)
+npm run verify:audio # records each ambient sound and checks for loop seams / repetition
 npm run zip          # rebuilds dist/timer-site-upload.zip from site/
 ```
 

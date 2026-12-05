@@ -80,67 +80,94 @@
   }
 
   // ---------- noise buffers ----------
+  // Long mono buffers that loop seamlessly: the tail is equal-power
+  // crossfaded into the head, so there is no gap, click or volume dip at the
+  // loop point. Each layer uses a different, "awkward" length so the layers
+  // never line up and the overall texture doesn't audibly repeat.
+  const LENGTHS = { white: 19.3, pink: 23.7, brown: 29.1, drops: 13.9, drops2: 17.3, softdrops: 15.7, softdrops2: 21.1 };
+
   function noiseBuffer(kind) {
     if (buffers[kind]) return buffers[kind];
     const rate = ctx.sampleRate;
-    const seconds = kind === 'drops' || kind === 'softdrops' ? 5 : 6;
-    const len = Math.floor(rate * seconds);
-    const buf = ctx.createBuffer(2, len, rate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      if (kind === 'white') {
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      } else if (kind === 'pink') {
-        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          b0 = 0.99886 * b0 + w * 0.0555179;
-          b1 = 0.99332 * b1 + w * 0.0750759;
-          b2 = 0.969 * b2 + w * 0.153852;
-          b3 = 0.8665 * b3 + w * 0.3104856;
-          b4 = 0.55 * b4 + w * 0.5329522;
-          b5 = -0.7616 * b5 - w * 0.016898;
-          d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
-          b6 = w * 0.115926;
-        }
-      } else if (kind === 'brown') {
-        let last = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          last = (last + 0.02 * w) / 1.02;
-          d[i] = last * 3.5;
-        }
-      } else if (kind === 'drops' || kind === 'softdrops') {
-        // Sparse, short decaying bursts: individual raindrops.
-        const count = kind === 'drops' ? 260 : 110;
-        for (let n = 0; n < count; n++) {
-          const start = Math.floor(Math.random() * (len - rate * 0.03));
-          const dur = Math.floor(rate * (0.004 + Math.random() * 0.012));
-          const amp = 0.15 + Math.random() * 0.5;
-          for (let i = 0; i < dur; i++) {
-            d[start + i] += (Math.random() * 2 - 1) * amp * Math.exp(-i / (dur / 4));
-          }
-        }
+    const isDrops = kind.indexOf('drops') >= 0;
+    const len = Math.floor(rate * LENGTHS[kind]);
+    const xf = Math.floor(rate * (isDrops ? 0.25 : 1.5)); // crossfade length
+    const total = len + xf;
+    const d = new Float32Array(total);
+    if (kind === 'white') {
+      for (let i = 0; i < total; i++) d[i] = Math.random() * 2 - 1;
+    } else if (kind === 'pink') {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < total; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856;
+        b4 = 0.55 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.016898;
+        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+        b6 = w * 0.115926;
       }
-      // Smooth the loop seam to avoid a click.
-      const fade = Math.floor(rate * 0.05);
-      for (let i = 0; i < fade; i++) {
-        const k = i / fade;
-        d[i] *= k;
-        d[len - 1 - i] *= k;
+    } else if (kind === 'brown') {
+      let last = 0;
+      for (let i = 0; i < total; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.02 * w) / 1.02;
+        d[i] = last * 3.5;
+      }
+    } else {
+      // Sparse, short decaying bursts: individual raindrops, randomly spaced.
+      const perSecond = kind.indexOf('soft') === 0 ? 22 : 52;
+      const count = Math.round(perSecond * total / rate);
+      for (let n = 0; n < count; n++) {
+        const start = Math.floor(Math.random() * (total - rate * 0.03));
+        const dur = Math.floor(rate * (0.004 + Math.random() * 0.012));
+        const amp = 0.15 + Math.random() * 0.5;
+        for (let i = 0; i < dur; i++) {
+          d[start + i] += (Math.random() * 2 - 1) * amp * Math.exp(-i / (dur / 4));
+        }
       }
     }
+    // Equal-power crossfade: blend samples [len, len+xf) into [0, xf).
+    // Sample len-1 is then followed (on loop) by a sample that continues it.
+    for (let i = 0; i < xf; i++) {
+      const t = (i / xf) * Math.PI / 2;
+      d[i] = d[i] * Math.sin(t) + d[len + i] * Math.cos(t);
+    }
+    const buf = ctx.createBuffer(1, len, rate);
+    buf.getChannelData(0).set(d.subarray(0, len));
     buffers[kind] = buf;
     return buf;
   }
 
-  function loopSource(kind) {
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(kind);
-    src.loop = true;
-    // Random offset so restarted loops don't sound identical.
-    src._offset = Math.random() * src.buffer.duration;
-    return src;
+  // A stereo loop from one mono buffer: left and right play the buffer from
+  // far-apart random positions, so the two sides are uncorrelated.
+  function stereoLoop(kind, sources) {
+    const buf = noiseBuffer(kind);
+    const merger = ctx.createChannelMerger(2);
+    const base = Math.random() * buf.duration;
+    [0, 1].forEach((ch) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src._offset = (base + ch * buf.duration * (0.37 + Math.random() * 0.26)) % buf.duration;
+      src.connect(merger, 0, ch);
+      sources.push(src);
+    });
+    return merger;
+  }
+
+  // Two slow oscillators at unrelated rates, summed: a gentle, non-repeating wander.
+  function wander(sources, target, rateA, depthA, rateB, depthB) {
+    [[rateA, depthA], [rateB, depthB]].forEach(([r, dpt]) => {
+      const o = ctx.createOscillator();
+      o.frequency.value = r;
+      const g = ctx.createGain();
+      g.gain.value = dpt;
+      o.connect(g).connect(target);
+      sources.push(o);
+    });
   }
 
   function filter(type, freq, q) {
@@ -166,49 +193,42 @@
 
     if (id === 'rain' || id === 'softrain') {
       const soft = id === 'softrain';
-      const hiss = add(loopSource('white'));
-      hiss.connect(filter('highpass', soft ? 400 : 600))
+      const mix = gain(1); // everything goes through here, then gust swell
+      stereoLoop('white', sources)
+        .connect(filter('highpass', soft ? 400 : 600))
         .connect(filter('lowpass', soft ? 3200 : 7000))
-        .connect(gain(soft ? 0.16 : 0.22)).connect(out);
-      const body = add(loopSource('pink'));
-      body.connect(filter('lowpass', soft ? 900 : 1400)).connect(gain(soft ? 0.55 : 0.5)).connect(out);
-      const drops = add(loopSource(soft ? 'softdrops' : 'drops'));
-      drops.connect(filter('bandpass', soft ? 1800 : 2600, 0.8))
-        .connect(gain(soft ? 0.35 : 0.5)).connect(out);
-      // Slow gusts.
-      const lfo = add(ctx.createOscillator());
-      lfo.frequency.value = 0.07;
-      const depth = gain(0.12);
-      const bodyGain = gain(1);
-      lfo.connect(depth).connect(bodyGain.gain);
-      out.disconnect();
-      const pre = out;
-      const post = gain(0);
-      pre.connect(bodyGain).connect(post);
-      return { out: post, inner: pre, sources };
+        .connect(gain(soft ? 0.16 : 0.22)).connect(mix);
+      stereoLoop('pink', sources)
+        .connect(filter('lowpass', soft ? 900 : 1400))
+        .connect(gain(soft ? 0.55 : 0.5)).connect(mix);
+      // Two drop layers with different lengths and pitches.
+      stereoLoop(soft ? 'softdrops' : 'drops', sources)
+        .connect(filter('bandpass', soft ? 1800 : 2600, 0.8))
+        .connect(gain(soft ? 0.25 : 0.36)).connect(mix);
+      stereoLoop(soft ? 'softdrops2' : 'drops2', sources)
+        .connect(filter('bandpass', soft ? 1300 : 1900, 0.9))
+        .connect(gain(soft ? 0.22 : 0.3)).connect(mix);
+      // Slow, irregular gusts.
+      const gust = gain(1);
+      wander(sources, gust.gain, 0.067, 0.08, 0.0413, 0.06);
+      mix.connect(gust).connect(out);
+      return { out, sources };
     }
 
     if (id === 'brown') {
-      const src = add(loopSource('brown'));
-      src.connect(filter('lowpass', 1200)).connect(gain(0.9)).connect(out);
+      stereoLoop('brown', sources).connect(filter('lowpass', 1200)).connect(gain(0.9)).connect(out);
       return { out, sources };
     }
 
     if (id === 'waves') {
-      const src = add(loopSource('pink'));
       const lp = filter('lowpass', 700);
-      const swell = gain(0.35);
-      src.connect(lp).connect(swell).connect(out);
-      const lfo = add(ctx.createOscillator());
-      lfo.frequency.value = 0.085;
-      const depth = gain(0.3);
-      lfo.connect(depth).connect(swell.gain);
-      const lfo2 = add(ctx.createOscillator());
-      lfo2.frequency.value = 0.085;
-      const fdepth = gain(450);
-      lfo2.connect(fdepth).connect(lp.frequency);
-      const under = add(loopSource('brown'));
-      under.connect(filter('lowpass', 300)).connect(gain(0.35)).connect(out);
+      const swell = gain(0.42);
+      stereoLoop('pink', sources).connect(lp).connect(swell).connect(out);
+      // Irregular wave rhythm: two unrelated slow swells (not one fixed cycle).
+      // The swell never drops below ~half volume, so there is always a soft wash.
+      wander(sources, swell.gain, 0.083, 0.13, 0.0517, 0.09);
+      wander(sources, lp.frequency, 0.083, 280, 0.0517, 180);
+      stereoLoop('brown', sources).connect(filter('lowpass', 300)).connect(gain(0.35)).connect(out);
       return { out, sources };
     }
 

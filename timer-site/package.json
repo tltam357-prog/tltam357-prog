@@ -6,7 +6,8 @@
   "scripts": {
     "serve": "python3 -m http.server 8765 --directory site",
     "verify": "node tests/verify.js",
-    "zip": "rm -f dist/timer-site-upload.zip && mkdir -p dist && cd site && zip -r -X ../dist/timer-site-upload.zip . -x '.*'"
+    "zip": "rm -f dist/timer-site-upload.zip && mkdir -p dist && cd site && zip -r -X ../dist/timer-site-upload.zip . -x '.*'",
+    "verify:audio": "node tests/audio-loop.js"
   },
   "devDependencies": {
     "axe-core": "4.10.2"
