@@ -524,3 +524,26 @@ legend { padding: 0; font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
   .ring-progress { stroke: Highlight; }
   .btn-primary, .tab[aria-selected="true"] { border: 2px solid ButtonText; }
 }
+
+/* ---------- Text pages (privacy, guides) ---------- */
+.doc { max-width: 760px; margin: 0 auto; padding: 8px var(--gutter) 48px; line-height: 1.7; }
+.doc h1 { font-weight: 500; font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1.2; margin: 18px 0 6px; }
+.doc .updated, .doc .lede { color: var(--muted); margin: 0 0 22px; }
+.doc .lede { font-size: 1.1rem; color: var(--text); }
+.doc h2 { font-size: 1.25rem; font-weight: 550; margin: 30px 0 8px; }
+.doc h3 { font-size: 1.05rem; font-weight: 600; margin: 20px 0 6px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.doc th { font-weight: 600; }
+.doc code { font-size: .9em; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
+.doc .info-card { margin: 14px 0; }
+.doc a { color: var(--text); }
+.doc .cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 26px; margin: 8px 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.doc .note { font-size: .9rem; color: var(--muted); }
+.guide-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.guide-list a { font-weight: 550; }
+.guide-list span { display: block; color: var(--muted); font-size: .93rem; }
+.doc-footer { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 40px; text-align: center; color: var(--muted); font-size: .92rem; }
+.doc-footer a { color: var(--text); }
+/* Calmer, dimmer artwork behind long text */
+body:has(main.doc) .scenes { opacity: .45; }

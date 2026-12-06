@@ -9,7 +9,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', 'site');
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
@@ -329,6 +329,34 @@ const MIN = 60000;
   await page.goto(URL + 'privacy.html');
   check('Privacy page loads', (await page.textContent('h1')) === 'Privacy');
   check('Privacy page shows the MomentLogix name', (await page.textContent('.brand-name')) === 'MomentLogix' && (await page.title()).includes('MomentLogix'));
+  check('Privacy page lists the contact email', (await page.textContent('main')).includes('info@CapriceLogix.com') && (await page.textContent("main")).includes("Caprice Logix"));
+
+  console.log('\nGuides, contact & SEO files');
+  const guides = ['pomodoro-technique.html', 'meditation-for-beginners.html', 'evening-wind-down-routine.html', 'noise-colors-explained.html'];
+  for (const g of guides) {
+    await page.goto(URL + g);
+    const info = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent || '', words: document.querySelector('article').innerText.split(/\s+/).length, canon: document.querySelector('link[rel=canonical]')?.href, title: document.title, overflow: document.documentElement.scrollWidth > innerWidth }));
+    check(g + ': loads with a heading, 500+ words, canonical link', info.h1.length > 10 && info.words >= 500 && info.canon === 'https://momentlogix.com/' + g && info.title.includes('MomentLogix'), info);
+    await page.addScriptTag({ path: require.resolve('axe-core') });
+    const res = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }));
+    check(g + ': axe WCAG A/AA', res.violations.length === 0, res.violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')));
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(URL + guides[0]);
+  check('Guide page has no sideways scroll at 320px', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('a.cta');
+  await page.waitForLoadState();
+  check('Guide button opens the timer in its mode', await page.evaluate(() => document.body.dataset.mode) === 'focus');
+  await page.goto(URL + '?mode=meditation');
+  check('?mode=meditation opens Meditation', await page.evaluate(() => document.body.dataset.mode) === 'meditation' && (await page.textContent('#timeDisplay')).startsWith('10:00'));
+  const home = await page.evaluate(() => ({ guides: [...document.querySelectorAll('#guides a')].map((a) => a.getAttribute('href')), contact: document.querySelector('#contact a[href^=mailto]')?.getAttribute('href') }));
+  check('About and footer say MomentLogix is run by Caprice Logix', await page.evaluate(() => document.querySelector('#about').textContent.includes('Caprice Logix') && document.querySelector('.site-footer').textContent.includes('Caprice Logix')));
+  check('Main page links every guide and the contact email', guides.every((g) => home.guides.includes(g)) && home.contact === 'mailto:info@CapriceLogix.com', home);
+  const sitemap = await (await page.request.get(URL + 'sitemap.xml')).text();
+  check('sitemap.xml lists the home page and every guide', sitemap.includes('<loc>https://momentlogix.com/</loc>') && guides.every((g) => sitemap.includes(g)));
+  const robots = await (await page.request.get(URL + 'robots.txt')).text();
+  check('robots.txt allows crawling and points to the sitemap', /Allow: \//.test(robots) && robots.includes('Sitemap: https://momentlogix.com/sitemap.xml'));
   check('No requests to third-party hosts', external.length === 0, external);
   check('No console/page errors', errors.length === 0, errors);
 
