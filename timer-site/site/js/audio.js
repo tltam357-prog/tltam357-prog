@@ -178,6 +178,124 @@
     return f;
   }
 
+  function peaking(freq, q, db) {
+    const f = filter('peaking', freq, q);
+    f.gain.value = db;
+    return f;
+  }
+
+  // A smooth random control signal (range about -1..1) that wanders `rate`
+  // times per second and loops seamlessly, scaled by `amount`. Used to make
+  // filter frequencies wander like moving water.
+  function randomControl(sources, rate, seconds, amount) {
+    const sr = 3000, n = Math.floor(sr * seconds), pts = Math.round(seconds * rate);
+    const v = []; for (let i = 0; i < pts; i++) v.push(Math.random() * 2 - 1);
+    v.push(v[0]); // wrap so the loop is seamless
+    const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const x = (i / n) * pts, k = Math.floor(x), f = (1 - Math.cos((x - k) * Math.PI)) / 2;
+      d[i] = v[k] * (1 - f) + v[k + 1] * f;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    sources.push(src);
+    const g = gain(amount);
+    src.connect(g);
+    return g;
+  }
+
+  // ---------- forest creek ----------
+  // A gentle creek (resonant filters on noise whose pitch wanders randomly,
+  // which is what makes water "babble"), plus occasional quiet birdsong
+  // from random directions. Birds are random, so nothing repeats.
+  function buildForest(out, sources) {
+    const water = gain(1);
+    // Soft wash underneath.
+    stereoLoop('pink', sources).connect(filter('lowpass', 1600)).connect(filter('highpass', 120)).connect(gain(0.32)).connect(water);
+    // Babbling voices: each a resonant band whose centre frequency wanders.
+    // [centre Hz, wobbles per second, loop seconds, wander Hz, pan]
+    const voices = [[520, 4.3, 23.3, 180, -0.5], [900, 5.9, 19.7, 300, 0.45], [1500, 7.7, 17.1, 480, -0.2], [2500, 9.1, 13.3, 700, 0.3]];
+    voices.forEach(([base, rate, secs, depth, pan], i) => {
+      const bp = filter('bandpass', base, 4 + i);
+      randomControl(sources, rate, secs, depth).connect(bp.frequency);
+      const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      const src = stereoLoop('white', sources);
+      const g = gain([0.5, 0.42, 0.28, 0.12][i]);
+      src.connect(bp).connect(g);
+      if (p) { p.pan.value = pan; g.connect(p).connect(water); } else g.connect(water);
+    });
+    // The creek's overall level drifts very slightly.
+    const drift = gain(1);
+    wander(sources, drift.gain, 0.053, 0.06, 0.031, 0.05);
+    water.connect(drift).connect(gain(1.35)).connect(out);
+
+    // Birds: through a soft lowpass and a short, quiet echo for a sense of distance.
+    const birds = gain(1);
+    const soften = filter('lowpass', 6500);
+    birds.connect(soften).connect(out);
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = 0.13;
+    const fb = gain(0.22);
+    soften.connect(delay).connect(filter('lowpass', 3500)).connect(fb).connect(delay);
+    fb.connect(gain(0.6)).connect(out);
+    sources.push(birdScheduler(birds));
+  }
+
+  // A "source" with start()/stop() that schedules short bird phrases at
+  // random intervals (every ~4–14 s), each from a random direction.
+  function birdScheduler(dest) {
+    let timer = null, stopAt = Infinity;
+    const songs = [
+      // [notes, gap(s)] — each note: [startHz, endHz, dur(s)]
+      () => [[[3200, 4300, 0.07], [3300, 4400, 0.07], [3400, 4500, 0.07]], 0.11],   // rising tweets
+      () => [[[5200, 3600, 0.045], [5100, 3500, 0.045]], 0.16],                     // chip-chip
+      () => [[[2600, 2600, 0.22], [2050, 2000, 0.3]], 0.06],                        // two-note whistle
+      () => [[[3800, 3000, 0.05], [3900, 3100, 0.05], [4000, 3200, 0.05], [3600, 2800, 0.09]], 0.07], // trill
+      () => [[[2900, 3700, 0.16]], 0]                                               // single soft call
+    ];
+    function phrase(t) {
+      const [notes, gap] = songs[Math.floor(Math.random() * songs.length)]();
+      const pitch = 0.88 + Math.random() * 0.24;
+      const vol = 0.035 + Math.random() * 0.03;
+      const out = gain(1);
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = Math.random() * 1.6 - 0.8;
+        out.connect(p).connect(dest);
+      } else out.connect(dest);
+      notes.forEach(([f0, f1, d]) => {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f0 * pitch, t);
+        o.frequency.exponentialRampToValueAtTime(f1 * pitch, t + d);
+        const env = gain(0);
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(vol, t + Math.min(0.015, d / 3));
+        env.gain.setTargetAtTime(0, t + d * 0.6, d / 4);
+        o.connect(env).connect(out);
+        o.start(t);
+        o.stop(t + d + 0.2);
+        t += d + gap;
+      });
+      setTimeout(() => { try { out.disconnect(); } catch (e) { /* ignore */ } }, (t - ctx.currentTime + 1) * 1000);
+    }
+    function next(delay) {
+      timer = setTimeout(() => {
+        const t = ctx.currentTime + 0.05;
+        if (t >= stopAt) return;
+        phrase(t);
+        // Sometimes a quick reply from another bird.
+        if (Math.random() < 0.3) phrase(t + 0.8 + Math.random() * 1.2);
+        next(4000 + Math.random() * 10000);
+      }, delay);
+    }
+    return {
+      start() { stopAt = Infinity; next(1500 + Math.random() * 4000); },
+      stop(t) { stopAt = t == null ? 0 : t; clearTimeout(timer); timer = null; }
+    };
+  }
+
   function gain(v) {
     const g = ctx.createGain();
     g.gain.value = v;
@@ -232,12 +350,35 @@
       return { out, sources };
     }
 
-    if (id === 'tone432' || id === 'tone528') {
-      const f = id === 'tone432' ? 432 : 528;
+    if (id === 'white') {
+      // Slightly softened at the very top so it isn't harsh.
+      stereoLoop('white', sources).connect(filter('lowpass', 9000)).connect(gain(0.2)).connect(out);
+      return { out, sources };
+    }
+
+    if (id === 'green') {
+      // "Green noise": energy centred in the mid range (~500 Hz), between
+      // the hiss of white noise and the rumble of brown noise.
+      stereoLoop('pink', sources)
+        .connect(filter('highpass', 140, 0.6))
+        .connect(filter('lowpass', 1300, 0.6))
+        .connect(peaking(500, 1, 5))
+        .connect(gain(0.75)).connect(out);
+      return { out, sources };
+    }
+
+    if (id === 'forest') {
+      buildForest(out, sources);
+      return { out, sources };
+    }
+
+    if (id === 'tone432' || id === 'tone528' || id === 'tone963') {
+      const f = id === 'tone432' ? 432 : id === 'tone528' ? 528 : 963;
       const o1 = add(ctx.createOscillator());
       o1.type = 'sine';
       o1.frequency.value = f;
-      o1.connect(gain(0.18)).connect(out);
+      // Higher tones sound louder, so 963 Hz is kept a little quieter.
+      o1.connect(gain(f > 900 ? 0.12 : 0.18)).connect(out);
       const o2 = add(ctx.createOscillator());
       o2.type = 'sine';
       o2.frequency.value = f / 2;

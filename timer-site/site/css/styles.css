@@ -157,7 +157,8 @@ body[data-mode="winddown"] .scene-winddown { opacity: 1; }
 }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 1.55rem; font-weight: 500; letter-spacing: .01em; }
 .brand .icon { width: 28px; height: 28px; color: var(--icon-accent); }
-.brand .sand { fill: var(--icon-accent); }
+.brand .brand-mark { width: 34px; height: 34px; color: #f2ad4f; flex: none; }
+.brand .brand-name { font-weight: 600; letter-spacing: 0; }
 .icon-btn {
   display: inline-grid; place-items: center;
   width: 44px; height: 44px; border-radius: 50%;

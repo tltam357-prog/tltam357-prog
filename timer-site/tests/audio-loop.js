@@ -32,7 +32,7 @@ const server = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p.
   });
   await p.goto('http://localhost:' + server.address().port + '/');
   await p.evaluate(() => localStorage.clear()); await p.reload();
-  const sounds = process.argv.slice(2).length ? process.argv.slice(2) : ['rain', 'softrain', 'brown', 'waves'];
+  const sounds = process.argv.slice(2).length ? process.argv.slice(2) : ['rain', 'softrain', 'brown', 'waves', 'white', 'green', 'forest'];
   const results = [];
   for (const s of sounds) {
     await p.selectOption('#soundSelect', s);

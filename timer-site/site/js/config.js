@@ -1,7 +1,7 @@
 /*
  * App configuration.
- * "Timer" is a working name — change APP_NAME here and the visible text in
- * index.html / privacy.html when the final name is chosen.
+ * Site name: MomentLogix. To rename, change APP_NAME here and the visible
+ * text in index.html / privacy.html.
  *
  * Future extension points (intentionally NOT implemented yet):
  *  - Accounts / sync: implement a new adapter with the same interface as
@@ -13,7 +13,8 @@
 window.TimerApp = window.TimerApp || {};
 
 TimerApp.config = {
-  APP_NAME: 'Timer',
+  APP_NAME: 'MomentLogix',
+  // Kept as 'timer.v1.' so settings saved before the rename still load.
   STORAGE_PREFIX: 'timer.v1.',
 
   modes: {
@@ -72,8 +73,12 @@ TimerApp.config = {
     { id: 'softrain', label: 'Soft rain' },
     { id: 'brown', label: 'Brown noise' },
     { id: 'waves', label: 'Ocean waves' },
+    { id: 'forest', label: 'Forest creek' },
+    { id: 'white', label: 'White noise' },
+    { id: 'green', label: 'Green noise' },
     { id: 'tone432', label: '432 Hz tone' },
-    { id: 'tone528', label: '528 Hz tone' }
+    { id: 'tone528', label: '528 Hz tone' },
+    { id: 'tone963', label: '963 Hz tone' }
   ],
 
   bells: [
