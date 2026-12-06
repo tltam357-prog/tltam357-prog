@@ -50,7 +50,7 @@ jobs:
       - name: Install test dependencies
         run: |
           npm ci
-          npm install --no-save playwright@1.49.1
+          npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Run checks
         run: node tests/verify.js
