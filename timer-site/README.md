@@ -50,6 +50,9 @@ After deleting the key file from your computer (or storing it safely), the only 
 public_html/
 ├── index.html            ← main page (the timer)
 ├── privacy.html          ← privacy page
+├── pomodoro-technique.html, meditation-for-beginners.html,
+│   evening-wind-down-routine.html, noise-colors-explained.html  ← guides
+├── sitemap.xml, robots.txt  ← help search engines find every page
 ├── css/
 │   └── styles.css
 ├── js/
@@ -106,7 +109,7 @@ These are also explained to users on the page:
 ```bash
 npm install          # only installs axe-core for the accessibility test
 npm run serve        # http://localhost:8765
-npm run verify       # 92 automated checks (Playwright + Chromium, fake clock)
+npm run verify       # 107 automated checks (Playwright + Chromium, fake clock)
 npm run verify:audio # records each ambient sound and checks for loop seams / repetition
 npm run zip          # rebuilds dist/timer-site-upload.zip from site/
 ```
@@ -122,6 +125,13 @@ The free version deliberately has no login, checkout, upgrade or ad features. Th
 - **Subscriptions:** gate optional features through a capabilities object in `config.js`.
 - **AdSense:** add ad markup in the supporting-content area below the timer (`.info-wrap` in `index.html`), never over the controls. **Update `privacy.html` first.** AdSense uses cookies and third-party requests, and in many regions it needs a consent banner.
 - If you add any of the above, update the privacy page so it stays accurate.
+
+## Guides, contact and search engines
+
+- The four guide pages are generated from `tools/build-pages.py`, which holds their text. Edit a guide there and run `python3 tools/build-pages.py`. It rewrites the guide pages, the Guides list on the main page and `sitemap.xml`. The output is plain HTML, so the site itself still has no build step.
+- Links like `./?mode=meditation` open the timer in that mode, unless a session is already running.
+- Contact email (main page and privacy page): info@CapriceLogix.com.
+- After deploying, add the site in [Google Search Console](https://search.google.com/search-console) and submit `https://momentlogix.com/sitemap.xml`.
 
 ## Brand
 

@@ -858,6 +858,12 @@
 
   // ---------- init ----------
   function init() {
+    // Links such as ./?mode=meditation (from the guide pages) open that mode,
+    // unless a session is already running or paused.
+    try {
+      const want = new URLSearchParams(location.search).get('mode');
+      if (want && config.modes[want] && !(session && timer.isActive(session))) prefs.mode = want;
+    } catch (e) { /* ignore */ }
     if (!session || session.mode !== prefs.mode && !timer.isActive(session)) {
       session = timer.create(prefs.mode, settings(prefs.mode), 0);
     }
