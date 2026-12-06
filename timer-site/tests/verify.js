@@ -329,7 +329,7 @@ const MIN = 60000;
   await page.goto(URL + 'privacy.html');
   check('Privacy page loads', (await page.textContent('h1')) === 'Privacy');
   check('Privacy page shows the MomentLogix name', (await page.textContent('.brand-name')) === 'MomentLogix' && (await page.title()).includes('MomentLogix'));
-  check('Privacy page lists the contact email', (await page.textContent('main')).includes('info@CapriceLogix.com'));
+  check('Privacy page lists the contact email', (await page.textContent('main')).includes('info@CapriceLogix.com') && (await page.textContent("main")).includes("Caprice Logix"));
 
   console.log('\nGuides, contact & SEO files');
   const guides = ['pomodoro-technique.html', 'meditation-for-beginners.html', 'evening-wind-down-routine.html', 'noise-colors-explained.html'];
@@ -351,6 +351,7 @@ const MIN = 60000;
   await page.goto(URL + '?mode=meditation');
   check('?mode=meditation opens Meditation', await page.evaluate(() => document.body.dataset.mode) === 'meditation' && (await page.textContent('#timeDisplay')).startsWith('10:00'));
   const home = await page.evaluate(() => ({ guides: [...document.querySelectorAll('#guides a')].map((a) => a.getAttribute('href')), contact: document.querySelector('#contact a[href^=mailto]')?.getAttribute('href') }));
+  check('About and footer say MomentLogix is run by Caprice Logix', await page.evaluate(() => document.querySelector('#about').textContent.includes('Caprice Logix') && document.querySelector('.site-footer').textContent.includes('Caprice Logix')));
   check('Main page links every guide and the contact email', guides.every((g) => home.guides.includes(g)) && home.contact === 'mailto:info@CapriceLogix.com', home);
   const sitemap = await (await page.request.get(URL + 'sitemap.xml')).text();
   check('sitemap.xml lists the home page and every guide', sitemap.includes('<loc>https://momentlogix.com/</loc>') && guides.every((g) => sitemap.includes(g)));

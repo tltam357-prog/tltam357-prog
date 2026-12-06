@@ -130,7 +130,7 @@ The free version deliberately has no login, checkout, upgrade or ad features. Th
 
 - The four guide pages are generated from `tools/build-pages.py`, which holds their text. Edit a guide there and run `python3 tools/build-pages.py`. It rewrites the guide pages, the Guides list on the main page and `sitemap.xml`. The output is plain HTML, so the site itself still has no build step.
 - Links like `./?mode=meditation` open the timer in that mode, unless a session is already running.
-- Contact email (main page and privacy page): info@CapriceLogix.com.
+- Operator: MomentLogix is run by Caprice Logix, as stated in About, the footer and the privacy page. Contact email (main page and privacy page): info@CapriceLogix.com.
 - After deploying, add the site in [Google Search Console](https://search.google.com/search-console) and submit `https://momentlogix.com/sitemap.xml`.
 
 ## Brand

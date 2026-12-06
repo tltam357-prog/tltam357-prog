@@ -61,7 +61,7 @@ def page(slug, mode, title, desc, h1, lede, body, updated='6 December 2026'):
   </main>
   <footer class="doc-footer">
     <p><a href="./">Timer</a> · <a href="./#guides">Guides</a> · <a href="privacy.html">Privacy</a> · <a href="./#contact">Contact</a></p>
-    <p class="fine">© MomentLogix · Last updated {updated}</p>
+    <p class="fine">© 2026 MomentLogix, a Caprice Logix project · Last updated {updated}</p>
   </footer>
 </body>
 </html>
