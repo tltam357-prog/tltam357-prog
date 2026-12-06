@@ -1,6 +1,6 @@
-# Timer — static focus, meditation & wind-down timer
+# MomentLogix — focus, meditation & wind-down timer
 
-“Timer” is a working name. It's a free, mobile-first timer site built with plain HTML, CSS and JavaScript. It has no server code, no build step, no accounts, no cookies, no analytics and no third-party requests.
+MomentLogix (live at [momentlogix.com](https://momentlogix.com/)) is a free, mobile-first timer site built with plain HTML, CSS and JavaScript. It has no server code, no build step, no accounts, no cookies, no analytics and no third-party requests.
 
 - **Upload-ready files:** everything in [`site/`](site/). The source is the same as the upload, so there's nothing to compile.
 - **Upload ZIP:** [`dist/timer-site-upload.zip`](dist/timer-site-upload.zip) holds the contents of `site/`, with `index.html` at the top level.
@@ -62,7 +62,9 @@ public_html/
 │   ├── outfit-variable.woff2
 │   └── OFL-Outfit.txt    ← font licence (keep with the font)
 └── assets/
-    ├── favicon.svg
+    ├── favicon.svg         ← logo mark (browser tab icon)
+    ├── apple-touch-icon.png ← home-screen icon on phones
+    ├── og-image.jpg        ← preview image when the link is shared
     ├── bg-focus.webp       bg-focus.jpg
     ├── bg-meditation.webp  bg-meditation.jpg
     └── bg-winddown.webp    bg-winddown.jpg
@@ -78,7 +80,7 @@ Do **not** upload `README.md`, `package.json`, `tests/`, `dist/` or `node_module
   - **Wind Down**: forest green, sage accents, moonlit lake, 20 minutes.
 - Large circular countdown, Start / Pause / Resume, reset, and a tab-title countdown.
 - Focus breaks: 5-minute short breaks and a 15-minute long break after every 4 focus sessions. Breaks can start automatically, start when you press Start, or be turned off. You can also auto-start the next focus session and skip a break.
-- Sounds: silence, rain, soft rain, brown noise, ocean waves, and 432 Hz / 528 Hz tones. All are synthesized live with the Web Audio API, so no audio files are needed.
+- Sounds: silence, rain, soft rain, brown noise, ocean waves, forest creek (a gentle creek with occasional soft birdsong), white noise, green noise, and 432 Hz / 528 Hz / 963 Hz tones. All are synthesized live with the Web Audio API, so no audio files are needed.
 - Three bells (chime, singing bowl, soft gong). Background and bell volume are separate, each with its own mute. You can preview a sound and test a bell.
 - The background sound fades gently at the end of every session. Wind Down can also fade over the last 1–10 minutes. Meditation has optional interval bells and a start bell.
 - **Customize session** panel: durations, breaks, audio, bell, fade, keep-screen-awake, plus custom presets saved on the device. Preset chips appear under the tabs.
@@ -104,7 +106,7 @@ These are also explained to users on the page:
 ```bash
 npm install          # only installs axe-core for the accessibility test
 npm run serve        # http://localhost:8765
-npm run verify       # 89 automated checks (Playwright + Chromium, fake clock)
+npm run verify       # 92 automated checks (Playwright + Chromium, fake clock)
 npm run verify:audio # records each ambient sound and checks for loop seams / repetition
 npm run zip          # rebuilds dist/timer-site-upload.zip from site/
 ```
@@ -115,11 +117,15 @@ npm run zip          # rebuilds dist/timer-site-upload.zip from site/
 
 The free version deliberately has no login, checkout, upgrade or ad features. The code is organised so these can be added cleanly:
 
-- **App name:** change `APP_NAME` in `js/config.js`, plus the visible “Timer” text in `index.html` and `privacy.html`.
+- **App name:** change `APP_NAME` in `js/config.js`, plus the visible “MomentLogix” text in `index.html` and `privacy.html`. Saved settings use the `timer.v1.` storage prefix, kept from before the rename so nobody loses their settings.
 - **Accounts / sync:** `js/storage.js` is a small adapter (`load`, `save`, `remove`, `clearAll`). A server-backed adapter with the same interface can replace or wrap it. Hosting a backend would need more than static hosting.
 - **Subscriptions:** gate optional features through a capabilities object in `config.js`.
 - **AdSense:** add ad markup in the supporting-content area below the timer (`.info-wrap` in `index.html`), never over the controls. **Update `privacy.html` first.** AdSense uses cookies and third-party requests, and in many regions it needs a consent banner.
 - If you add any of the above, update the privacy page so it stays accurate.
+
+## Brand
+
+The original logo files are in [`brand/`](brand/) (`momentlogix-mark.webp`, `momentlogix-logo.webp`). The site uses an SVG redraw of the mark (amber `#f2ad4f` on navy `#02244d`) so it stays sharp at any size: inline in the header of both pages, and in `assets/favicon.svg`. The wordmark is set in Outfit.
 
 ## Background images
 
@@ -129,6 +135,6 @@ To replace one, overwrite both files with a portrait image that has no UI in it.
 
 ## Credits
 
-- Background artwork: owner-supplied design images.
+- Background artwork and logo: owner-supplied designs.
 - Font: [Outfit](https://github.com/Outfitio/Outfit-Fonts), SIL Open Font License 1.1 (`site/fonts/OFL-Outfit.txt`).
 - All sounds are generated in code. No third-party audio is used.

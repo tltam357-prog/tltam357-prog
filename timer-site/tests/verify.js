@@ -244,6 +244,20 @@ const MIN = 60000;
   check('Sound preview plays', await page.evaluate(() => TimerApp.audio.isPreviewing() && TimerApp.audio.previewId() === 'tone528'));
   await page.click('#fPreview');
   check('Preview can be stopped', !(await page.evaluate(() => TimerApp.audio.isPreviewing())));
+  {
+    const ids = await page.evaluate(() => TimerApp.config.sounds.map((x) => x.id));
+    check('New sounds are offered', ['tone963', 'white', 'green', 'forest'].every((id) => ids.includes(id)), ids);
+    const failed = await page.evaluate(async () => {
+      const bad = [];
+      for (const id of TimerApp.config.sounds.map((x) => x.id)) {
+        if (id === 'silence') continue;
+        try { TimerApp.audio.startPreview(id); if (TimerApp.audio.previewId() !== id) bad.push(id); TimerApp.audio.stopPreview(); }
+        catch (e) { bad.push(id + ': ' + e.message); }
+      }
+      return bad;
+    });
+    check('Every sound starts and stops without errors', failed.length === 0, failed);
+  }
   await page.keyboard.press('Escape');
   await page.click('#tab-winddown');
   await page.click('#customizeBtn');
@@ -314,6 +328,7 @@ const MIN = 60000;
   console.log('\nPrivacy page & network');
   await page.goto(URL + 'privacy.html');
   check('Privacy page loads', (await page.textContent('h1')) === 'Privacy');
+  check('Privacy page shows the MomentLogix name', (await page.textContent('.brand-name')) === 'MomentLogix' && (await page.title()).includes('MomentLogix'));
   check('No requests to third-party hosts', external.length === 0, external);
   check('No console/page errors', errors.length === 0, errors);
 
