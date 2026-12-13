@@ -225,7 +225,7 @@ pages['evening-wind-down-routine.html'] = page('evening-wind-down-routine.html',
       </ul>
 
       <h2>Using MomentLogix to wind down</h2>
-      <p>The <strong>Wind Down</strong> mode runs for 20 minutes by default with soft rain. The background sound fades out slowly over the last few minutes (you can choose 1–10 minutes), so the session ends quietly rather than with an abrupt stop. Try the <em>Forest creek</em> sound for a calm, natural background.</p>
+      <p>The <strong>Wind Down</strong> mode runs for 20 minutes by default with soft rain. The background sound fades out slowly over the last few minutes (you can choose 1, 3, 5 or 10 minutes), so the session ends quietly rather than with an abrupt stop. Try the <em>Forest creek</em> sound for a calm, natural background.</p>
       <p><a class="cta" href="./?mode=winddown">Start a wind-down session</a></p>
       <p class="note">These are general lifestyle suggestions, not medical advice. If you have ongoing difficulty sleeping, consider speaking to a healthcare professional.</p>
 ''')
@@ -245,7 +245,7 @@ pages['noise-colors-explained.html'] = page('noise-colors-explained.html', 'focu
       <p>White noise has equal energy at every frequency. Because our ears are particularly sensitive to higher frequencies, it sounds bright and hissy — like radio static or a fan on a high setting. It is very good at covering up other sounds, but some people find it a little sharp for long listening.</p>
 
       <h2>Pink noise</h2>
-      <p>Pink noise has equal energy in each octave, which means the energy falls gradually as pitch rises. The result sounds more balanced and natural than white noise — closer to steady rainfall or wind through trees. MomentLogix uses pink noise as part of its rain and creek sounds.</p>
+      <p>Pink noise has equal energy in each octave, which means the energy falls gradually as pitch rises. The result sounds more balanced and natural than white noise — closer to steady rainfall or wind through trees. You can choose <em>Pink noise</em> on its own in MomentLogix, and it is also part of the rain and creek sounds.</p>
 
       <h2>Brown noise</h2>
       <p>Brown noise (sometimes called red noise) drops off more steeply towards the high end, so it is dominated by low frequencies. It sounds deep and soft — like a distant waterfall, heavy surf, or the rumble inside an airplane cabin. Many people prefer it for long periods because there is very little hiss. The name comes from Brownian motion, the random movement used to generate it, not from the color.</p>

@@ -356,6 +356,12 @@
       return { out, sources };
     }
 
+    if (id === 'pink') {
+      // Equal energy per octave: softer and more natural than white noise.
+      stereoLoop('pink', sources).connect(filter('lowpass', 12000)).connect(gain(0.6)).connect(out);
+      return { out, sources };
+    }
+
     if (id === 'green') {
       // "Green noise": energy centred in the mid range (~500 Hz), between
       // the hiss of white noise and the rumble of brown noise.

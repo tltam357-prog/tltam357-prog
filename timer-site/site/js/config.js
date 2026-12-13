@@ -71,11 +71,12 @@ TimerApp.config = {
     { id: 'silence', label: 'Silence' },
     { id: 'rain', label: 'Rain' },
     { id: 'softrain', label: 'Soft rain' },
-    { id: 'brown', label: 'Brown noise' },
     { id: 'waves', label: 'Ocean waves' },
     { id: 'forest', label: 'Forest creek' },
     { id: 'white', label: 'White noise' },
+    { id: 'pink', label: 'Pink noise' },
     { id: 'green', label: 'Green noise' },
+    { id: 'brown', label: 'Brown noise' },
     { id: 'tone432', label: '432 Hz tone' },
     { id: 'tone528', label: '528 Hz tone' },
     { id: 'tone963', label: '963 Hz tone' }
