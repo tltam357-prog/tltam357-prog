@@ -17,6 +17,7 @@ const server = http.createServer((q, r) => { let p = q.url.split('?')[0]; if (p.
   await new Promise((r) => server.listen(0, r));
   const b = await chromium.launch();
   const p = await b.newPage();
+  await p.route(/^https:\/\/pagead2\.googlesyndication\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await p.addInitScript(() => {
     const orig = AudioContext.prototype.createDynamicsCompressor;
     AudioContext.prototype.createDynamicsCompressor = function () {

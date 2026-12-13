@@ -1,6 +1,6 @@
 # MomentLogix — focus, meditation & wind-down timer
 
-MomentLogix (live at [momentlogix.com](https://momentlogix.com/)) is a free, mobile-first timer site built with plain HTML, CSS and JavaScript. It has no server code, no build step, no accounts, no cookies, no analytics and no third-party requests.
+MomentLogix (live at [momentlogix.com](https://momentlogix.com/)) is a free, mobile-first timer site built with plain HTML, CSS and JavaScript. It has no server code, no build step, no accounts and no analytics. The only third-party service is Google AdSense (publisher `ca-pub-9316402811220333`), which the privacy page explains.
 
 - **Upload-ready files:** everything in [`site/`](site/). The source is the same as the upload, so there's nothing to compile.
 - **Upload ZIP:** [`dist/timer-site-upload.zip`](dist/timer-site-upload.zip) holds the contents of `site/`, with `index.html` at the top level.
@@ -53,6 +53,7 @@ public_html/
 ├── pomodoro-technique.html, meditation-for-beginners.html,
 │   evening-wind-down-routine.html, noise-colors-explained.html  ← guides
 ├── sitemap.xml, robots.txt  ← help search engines find every page
+├── ads.txt               ← authorizes Google AdSense to sell ads on this site
 ├── css/
 │   └── styles.css
 ├── js/
@@ -123,7 +124,7 @@ The free version deliberately has no login, checkout, upgrade or ad features. Th
 - **App name:** change `APP_NAME` in `js/config.js`, plus the visible “MomentLogix” text in `index.html` and `privacy.html`. Saved settings use the `timer.v1.` storage prefix, kept from before the rename so nobody loses their settings.
 - **Accounts / sync:** `js/storage.js` is a small adapter (`load`, `save`, `remove`, `clearAll`). A server-backed adapter with the same interface can replace or wrap it. Hosting a backend would need more than static hosting.
 - **Subscriptions:** gate optional features through a capabilities object in `config.js`.
-- **AdSense:** add ad markup in the supporting-content area below the timer (`.info-wrap` in `index.html`), never over the controls. **Update `privacy.html` first.** AdSense uses cookies and third-party requests, and in many regions it needs a consent banner.
+- **AdSense:** live. The AdSense script is in the `<head>` of every page (`index.html`, `privacy.html`, and the guides via `tools/build-pages.py`), and `site/ads.txt` authorizes Google. In AdSense, keep Auto ads away from the timer: turn off the anchor and vignette formats, and exclude the top of the page from ad placement. Google's consent message for the EEA, UK and Switzerland is turned on in AdSense under **Privacy & messaging**. If you change how ads or data are used, update `privacy.html`.
 - If you add any of the above, update the privacy page so it stays accurate.
 
 ## Guides, contact and search engines

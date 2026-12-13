@@ -38,7 +38,12 @@ const MIN = 60000;
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const external = [];
-  page.on('request', (r) => { if (!r.url().startsWith(URL)) external.push(r.url()); });
+  // The AdSense script is answered locally with an empty file, so tests don't
+  // depend on Google or show real ads; other outside requests are recorded.
+  const ADS = /^https:\/\/pagead2\.googlesyndication\.com\//;
+  const adRequests = [];
+  await ctx.route(ADS, (route) => { adRequests.push(route.request().url()); route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }); });
+  page.on('request', (r) => { if (!r.url().startsWith(URL) && !ADS.test(r.url())) external.push(r.url()); });
 
   await page.clock.install({ time: new Date('2026-11-29T20:00:00') });
   await page.goto(URL);
@@ -359,7 +364,18 @@ const MIN = 60000;
   check('sitemap.xml lists the home page and every guide', sitemap.includes('<loc>https://momentlogix.com/</loc>') && guides.every((g) => sitemap.includes(g)));
   const robots = await (await page.request.get(URL + 'robots.txt')).text();
   check('robots.txt allows crawling and points to the sitemap', /Allow: \//.test(robots) && robots.includes('Sitemap: https://momentlogix.com/sitemap.xml'));
-  check('No requests to third-party hosts', external.length === 0, external);
+  check('No third-party requests other than the AdSense script', external.length === 0, external);
+  check('AdSense script requested with the MomentLogix publisher ID', adRequests.length > 0 && adRequests.every((u) => u.includes('client=ca-pub-9316402811220333')), adRequests.slice(0, 3));
+  for (const pg of ['', 'privacy.html', ...guides]) {
+    const html = await (await page.request.get(URL + pg)).text();
+    const n = (html.match(/adsbygoogle\.js\?client=ca-pub-9316402811220333/g) || []).length;
+    check((pg || 'index.html') + ': AdSense code in <head> exactly once', n === 1 && html.indexOf('adsbygoogle.js') < html.indexOf('</head>'));
+  }
+  const adsTxt = await (await page.request.get(URL + 'ads.txt')).text();
+  check('ads.txt authorizes Google for this publisher', adsTxt.trim() === 'google.com, pub-9316402811220333, DIRECT, f08c47fec0942fa0');
+  await page.goto(URL + 'privacy.html');
+  const priv = await page.textContent('main');
+  check('Privacy page discloses AdSense, cookies and opt-out choices', ['Google AdSense', 'cookies', 'My Ad Center', 'consent'].every((w) => priv.includes(w)) && !priv.includes('no advertising'));
   check('No console/page errors', errors.length === 0, errors);
 
   await browser.close();
