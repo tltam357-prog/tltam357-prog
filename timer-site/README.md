@@ -84,7 +84,7 @@ Do **not** upload `README.md`, `package.json`, `tests/`, `dist/` or `node_module
   - **Wind Down**: forest green, sage accents, moonlit lake, 20 minutes.
 - Large circular countdown, Start / Pause / Resume, reset, and a tab-title countdown.
 - Focus breaks: 5-minute short breaks and a 15-minute long break after every 4 focus sessions. Breaks can start automatically, start when you press Start, or be turned off. You can also auto-start the next focus session and skip a break.
-- Sounds: silence, rain, soft rain, brown noise, ocean waves, forest creek (a gentle creek with occasional soft birdsong), white noise, green noise, and 432 Hz / 528 Hz / 963 Hz tones. All are synthesized live with the Web Audio API, so no audio files are needed.
+- Sounds: silence, rain, soft rain, brown noise, ocean waves, forest creek (a gentle creek with occasional soft birdsong), white noise, pink noise, green noise, and 432 Hz / 528 Hz / 963 Hz tones. All are synthesized live with the Web Audio API, so no audio files are needed.
 - Three bells (chime, singing bowl, soft gong). Background and bell volume are separate, each with its own mute. You can preview a sound and test a bell.
 - The background sound fades gently at the end of every session. Wind Down can also fade over the last 1–10 minutes. Meditation has optional interval bells and a start bell.
 - **Customize session** panel: durations, breaks, audio, bell, fade, keep-screen-awake, plus custom presets saved on the device. Preset chips appear under the tabs.

@@ -251,7 +251,7 @@ const MIN = 60000;
   check('Preview can be stopped', !(await page.evaluate(() => TimerApp.audio.isPreviewing())));
   {
     const ids = await page.evaluate(() => TimerApp.config.sounds.map((x) => x.id));
-    check('New sounds are offered', ['tone963', 'white', 'green', 'forest'].every((id) => ids.includes(id)), ids);
+    check('New sounds are offered', ['tone963', 'white', 'pink', 'green', 'forest'].every((id) => ids.includes(id)), ids);
     const failed = await page.evaluate(async () => {
       const bad = [];
       for (const id of TimerApp.config.sounds.map((x) => x.id)) {
