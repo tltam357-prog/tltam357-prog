@@ -338,7 +338,9 @@ const MIN = 60000;
   check('Privacy page lists the contact email', (await page.textContent('main')).includes('info@CapriceLogix.com') && (await page.textContent("main")).includes("Caprice Logix"));
 
   console.log('\nGuides, contact & SEO files');
-  const guides = ['pomodoro-technique.html', 'meditation-for-beginners.html', 'evening-wind-down-routine.html', 'noise-colors-explained.html'];
+  const guides = ['pomodoro-technique.html', 'meditation-for-beginners.html', 'evening-wind-down-routine.html', 'noise-colors-explained.html',
+    'focus-methods-compared.html', 'study-with-a-timer.html', 'work-from-home-focus.html', 'desk-breathing-break.html'];
+  const infoPages = ['guides.html', 'about.html', 'how-it-works.html', 'faq.html'];
   for (const g of guides) {
     await page.goto(URL + g);
     const info = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent || '', words: document.querySelector('article').innerText.split(/\s+/).length, canon: document.querySelector('link[rel=canonical]')?.href, title: document.title, overflow: document.documentElement.scrollWidth > innerWidth }));
@@ -359,14 +361,29 @@ const MIN = 60000;
   const home = await page.evaluate(() => ({ guides: [...document.querySelectorAll('#guides a')].map((a) => a.getAttribute('href')), contact: document.querySelector('#contact a[href^=mailto]')?.getAttribute('href') }));
   check('About and footer say MomentLogix is run by Caprice Logix', await page.evaluate(() => document.querySelector('#about').textContent.includes('Caprice Logix') && document.querySelector('.site-footer').textContent.includes('Caprice Logix')));
   check('Home page declares https://momentlogix.com/ as canonical, also when opened with ?mode=', await page.evaluate(() => document.querySelector('link[rel=canonical]')?.href) === 'https://momentlogix.com/');
-  check('Main page links every guide and the contact email', guides.every((g) => home.guides.includes(g)) && home.contact === 'mailto:info@CapriceLogix.com', home);
+  check('Main page shows the newest guides, links the hub, About, FAQ and the contact email', home.guides.length >= 4 && home.guides.includes('guides.html') && home.contact === 'mailto:info@CapriceLogix.com' && await page.evaluate(() => ['about.html', 'faq.html', 'how-it-works.html'].every((h) => document.querySelector('.site-footer a[href="' + h + '"]'))), home);
+  for (const ip of infoPages) {
+    await page.goto(URL + ip);
+    const info = await page.evaluate(() => ({ h1: document.querySelector('h1')?.textContent || '', words: document.querySelector('article').innerText.split(/\s+/).length, canon: document.querySelector('link[rel=canonical]')?.href, ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => { try { return JSON.parse(x.textContent)['@type']; } catch (e) { return 'INVALID'; } }) }));
+    check(ip + ': loads with a heading, real content, canonical link, valid structured data', info.h1.length > 3 && info.words >= 250 && info.canon === 'https://momentlogix.com/' + ip && !info.ld.includes('INVALID'), info);
+    await page.addScriptTag({ path: require.resolve('axe-core') });
+    const res = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }));
+    check(ip + ': axe WCAG A/AA', res.violations.length === 0, res.violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')));
+  }
+  await page.goto(URL + 'guides.html');
+  const hub = await page.evaluate(() => [...document.querySelectorAll('article a')].map((a) => a.getAttribute('href')));
+  check('Guides hub links every guide', guides.every((g) => hub.includes(g)), hub);
+  await page.goto(URL + 'about.html');
+  check('About page names Caprice Logix, says "we", and has the contact email', await page.evaluate(() => { const t = document.querySelector('article').textContent; return t.includes('Caprice Logix') && /\bWe\b/.test(t) && !!document.querySelector('#contact ~ p a[href="mailto:info@CapriceLogix.com"]'); }));
+  await page.goto(URL + guides[5]);
+  check('Guide pages show a byline with dates and Article structured data', await page.evaluate(() => /By the MomentLogix team · Published/.test(document.querySelector('.byline')?.textContent || '') && JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@type'] === 'Article'));
   const sitemap = await (await page.request.get(URL + 'sitemap.xml')).text();
-  check('sitemap.xml lists the home page and every guide', sitemap.includes('<loc>https://momentlogix.com/</loc>') && guides.every((g) => sitemap.includes(g)));
+  check('sitemap.xml lists the home page, every guide and info page', sitemap.includes('<loc>https://momentlogix.com/</loc>') && [...guides, ...infoPages].every((g) => sitemap.includes('/' + g + '</loc>')));
   const robots = await (await page.request.get(URL + 'robots.txt')).text();
   check('robots.txt allows crawling and points to the sitemap', /Allow: \//.test(robots) && robots.includes('Sitemap: https://momentlogix.com/sitemap.xml'));
   check('No third-party requests other than the AdSense script', external.length === 0, external);
   check('AdSense script requested with the MomentLogix publisher ID', adRequests.length > 0 && adRequests.every((u) => u.includes('client=ca-pub-9316402811220333')), adRequests.slice(0, 3));
-  for (const pg of ['', 'privacy.html', ...guides]) {
+  for (const pg of ['', 'privacy.html', ...guides, ...infoPages]) {
     const html = await (await page.request.get(URL + pg)).text();
     const n = (html.match(/adsbygoogle\.js\?client=ca-pub-9316402811220333/g) || []).length;
     check((pg || 'index.html') + ': AdSense code in <head> exactly once', n === 1 && html.indexOf('adsbygoogle.js') < html.indexOf('</head>'));

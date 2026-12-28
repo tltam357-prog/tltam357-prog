@@ -50,8 +50,12 @@ After deleting the key file from your computer (or storing it safely), the only 
 public_html/
 ├── index.html            ← main page (the timer)
 ├── privacy.html          ← privacy page
+├── guides.html           ← guides hub (all guides by category, with dates)
+├── about.html, faq.html, how-it-works.html  ← information pages
 ├── pomodoro-technique.html, meditation-for-beginners.html,
-│   evening-wind-down-routine.html, noise-colors-explained.html  ← guides
+│   evening-wind-down-routine.html, noise-colors-explained.html,
+│   focus-methods-compared.html, study-with-a-timer.html,
+│   work-from-home-focus.html, desk-breathing-break.html  ← guides
 ├── sitemap.xml, robots.txt  ← help search engines find every page
 ├── ads.txt               ← authorizes Google AdSense to sell ads on this site
 ├── css/
@@ -110,7 +114,7 @@ These are also explained to users on the page:
 ```bash
 npm install          # only installs axe-core for the accessibility test
 npm run serve        # http://localhost:8765
-npm run verify       # 107 automated checks (Playwright + Chromium, fake clock)
+npm run verify       # 146 automated checks (Playwright + Chromium, fake clock)
 npm run verify:audio # records each ambient sound and checks for loop seams / repetition
 npm run zip          # rebuilds dist/timer-site-upload.zip from site/
 ```
@@ -129,7 +133,7 @@ The free version deliberately has no login, checkout, upgrade or ad features. Th
 
 ## Guides, contact and search engines
 
-- The four guide pages are generated from `tools/build-pages.py`, which holds their text. Edit a guide there and run `python3 tools/build-pages.py`. It rewrites the guide pages, the Guides list on the main page and `sitemap.xml`. The output is plain HTML, so the site itself still has no build step.
+- The guides, the guides hub (`guides.html`), About, FAQ and How it works are generated from `tools/build-pages.py`, which holds their text. Edit there and run `python3 tools/build-pages.py`. It rewrites those pages, the newest-guides list on the main page and `sitemap.xml`. Guides carry a byline, publish and update dates, and Article structured data. To add a guide, copy a guide block, give it a new slug, category and dates, and re-run. The output is plain HTML, so the site itself still has no build step.
 - Links like `./?mode=meditation` open the timer in that mode, unless a session is already running.
 - Operator: MomentLogix is run by Caprice Logix, as stated in About, the footer and the privacy page. Contact email (main page and privacy page): info@CapriceLogix.com.
 - After deploying, add the site in [Google Search Console](https://search.google.com/search-console) and submit `https://momentlogix.com/sitemap.xml`.
