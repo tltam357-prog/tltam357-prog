@@ -547,3 +547,12 @@ legend { padding: 0; font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
 .doc-footer a { color: var(--text); }
 /* Calmer, dimmer artwork behind long text */
 body:has(main.doc) .scenes { opacity: .45; }
+.doc .byline { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+.doc .byline a { color: var(--muted); }
+.top-links { display: flex; align-items: center; gap: 14px; }
+.top-links > a:not(.ghost-btn) { color: var(--text); text-decoration: none; font-weight: 500; padding: 10px 4px; }
+.top-links > a:not(.ghost-btn):hover { text-decoration: underline; }
+.top-links .ghost-btn { display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 380px) { .top-links { gap: 6px; } .top-links .ghost-btn { padding: 0 12px; } .topbar .brand { gap: 8px; font-size: 1.2rem; } .topbar .brand .brand-mark { width: 28px; height: 28px; } }
+.top-links .ghost-btn { white-space: nowrap; }
+@media (max-width: 480px) { .top-links > a:not(.ghost-btn) { display: none; } }

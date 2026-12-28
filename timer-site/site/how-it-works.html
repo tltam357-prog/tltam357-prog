@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How MomentLogix Works — MomentLogix</title>
+  <meta name="description" content="How the MomentLogix timer works: timestamp-based timing that stays accurate in background tabs, sounds generated live in your browser, and settings stored only on your device.">
+  <link rel="canonical" href="https://momentlogix.com/how-it-works.html">
+  <meta name="theme-color" content="#13291f">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MomentLogix">
+  <meta property="og:title" content="How MomentLogix Works">
+  <meta property="og:description" content="How the MomentLogix timer works: timestamp-based timing that stays accurate in background tabs, sounds generated live in your browser, and settings stored only on your device.">
+  <meta property="og:url" content="https://momentlogix.com/how-it-works.html">
+  <meta property="og:image" content="https://momentlogix.com/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/outfit-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Google AdSense (publisher ca-pub-9316402811220333). See privacy.html. -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9316402811220333" crossorigin="anonymous"></script>
+</head>
+<body data-mode="winddown">
+  <div class="scenes" aria-hidden="true"><div class="scene scene-winddown"></div></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="MomentLogix home">
+      <svg class="icon brand-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M76.70 30.60A33 33 0 1 1 65.49 20.86" fill="none" stroke="currentColor" stroke-width="5.8" stroke-linecap="round"/><path d="M30 60.5 37.8 39.5 50.5 56 63.2 39.5 71 60.5" fill="none" stroke="currentColor" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">MomentLogix</span>
+    </a>
+    <nav class="top-links" aria-label="Site">
+      <a href="guides.html">Guides</a>
+      <a class="ghost-btn" href="./">Open timer</a>
+    </nav>
+  </header>
+
+  <main class="doc">
+    <article>
+      <h1>How MomentLogix works</h1>
+      <p class="lede">MomentLogix looks simple, but a few careful design choices make it reliable enough to trust with a long focus session or a quiet meditation. Here is what happens behind the scenes.</p>
+
+      <h2>Timing that doesn’t drift</h2>
+      <p>Many web timers count down by subtracting one second every second. That sounds reasonable, but browsers deliberately slow down pages in background tabs to save battery, and phones pause pages entirely when the screen locks. A timer that counts ticks can fall minutes behind.</p>
+      <p>MomentLogix works differently. When you press Start, it records the exact <em>time the session will end</em>. Everything you see is calculated from that end time and the current clock. Switch tabs, lock your phone or put your laptop to sleep, and the moment you come back the display is correct again — there is nothing to “catch up”.</p>
+      <p>If several things happened while you were away — say a focus session ended, an automatic break ran and finished — MomentLogix replays them in order from their recorded times, so the Focus cycle and session count stay right.</p>
+
+      <h2>Sessions that survive a reload</h2>
+      <p>The current session — mode, phase and end time, or the remaining time if paused — is saved in your browser as it changes. If you accidentally close the tab or the browser restarts, reopening MomentLogix picks up where you left off, and tells you if a session finished while the page was closed.</p>
+
+      <h2>Sounds made live, not played from a file</h2>
+      <p>Most ambient-sound sites play short recordings on repeat, and many people notice the loop after a minute or two. MomentLogix generates its sounds in real time with your browser’s built-in audio engine (the Web Audio API):</p>
+      <ul class="plain">
+        <li><strong>Noise sounds</strong> (white, pink, green and brown) are created from long stretches of random signal, shaped by filters, and blended seamlessly at the loop point.</li>
+        <li><strong>Rain and ocean waves</strong> layer several textures of different lengths that never line up, with slow, irregular swells.</li>
+        <li><strong>Forest creek</strong> uses filters whose pitch wanders randomly — the babbling quality of moving water — with occasional quiet birdsong from random directions.</li>
+        <li><strong>Bells</strong> are built from several tones, tuned and shaped to sound like a chime, a singing bowl or a soft gong.</li>
+      </ul>
+      <p>Because nothing is downloaded, sounds start instantly and use no extra data. At the end of every session the background sound fades out gently instead of cutting off, and Wind Down can fade over the last few minutes.</p>
+
+      <h2>Your settings stay with you</h2>
+      <p>Your preferences, presets and current session are stored in your browser’s local storage on your device. There is no account and no sign-in, and this data is never sent to our server. You can clear it at any time from the main page. See our <a href="privacy.html">privacy page</a> for full details, including how advertising on the site works.</p>
+
+      <h2>Designed for every screen and every person</h2>
+      <ul class="plain">
+        <li><strong>Phones first:</strong> the Start button and sound controls fit on a phone screen without scrolling.</li>
+        <li><strong>Keyboard shortcuts:</strong> <kbd>Space</kbd> start or pause, <kbd>R</kbd> reset, <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> switch modes, <kbd>M</kbd> mute, <kbd>C</kbd> customize.</li>
+        <li><strong>Accessibility:</strong> visible focus outlines, screen-reader labels, color contrast that meets WCAG AA guidelines, and reduced motion if your device asks for it.</li>
+        <li><strong>Keep screen awake:</strong> an optional setting that asks your browser to keep the screen on during a session, where supported.</li>
+      </ul>
+
+      <h2>Known limits</h2>
+      <p>Some mobile browsers pause web audio when the screen locks or you switch apps. The countdown stays accurate, but sound and the ending bell may wait until you return. Keeping the page open with <em>Keep screen awake</em> on is the most reliable option on phones.</p>
+      <p><a class="cta" href="./">Try the timer</a></p>
+
+    </article>
+    <aside class="info-card" aria-labelledby="more-h">
+      <h2 id="more-h" style="margin-top:0">Popular guides</h2>
+      <ul class="guide-list">
+        <li><a href="desk-breathing-break.html">A 5-minute breathing break you can take at your desk</a><span>A short, simple pause between tasks, with no special equipment.</span></li>
+        <li><a href="work-from-home-focus.html">Working from home: focus routines that stick</a><span>Practical routines for starting, structuring and ending a remote workday.</span></li>
+        <li><a href="study-with-a-timer.html">How to study with a timer</a><span>A simple, repeatable study system built around timed sessions.</span></li>
+        <li><a href="focus-methods-compared.html">Pomodoro vs. 52/17 vs. 90-minute focus blocks</a><span>Three popular ways to split work and breaks, and how to choose between them.</span></li>
+      </ul>
+      <p style="margin:14px 0 0"><a href="guides.html">See all guides →</a></p>
+    </aside>
+  </main>
+  <footer class="doc-footer">
+    <p><a href="./">Timer</a> · <a href="guides.html">Guides</a> · <a href="how-it-works.html">How it works</a> · <a href="faq.html">FAQ</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="about.html#contact">Contact</a></p>
+    <p class="fine">© 2026 MomentLogix, a Caprice Logix project · Last updated 28 December 2026</p>
+  </footer>
+</body>
+</html>
